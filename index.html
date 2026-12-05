@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>39.5 UA · Sistema Binario</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: radial-gradient(ellipse at top, #0d1326 0%, #03050a 70%); color: #e2e8f0; font-family: system-ui, sans-serif; overflow-x: hidden; }
+    body.locked { overflow: hidden; height: 100vh; }
+    .stars { position: fixed; inset: 0; background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1.5px 1.5px at 90px 140px, #cbd5e1, transparent), radial-gradient(1px 1px at 200px 80px, #fff, transparent), radial-gradient(2px 2px at 320px 220px, #94a3b8, transparent); background-size: 400px 260px; opacity: 0.65; z-index: 0; pointer-events: none; }
+    #overlay { position: fixed; inset: 0; background: #03050a; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; transition: opacity 1s ease; }
+    #overlay .coords { font-size: 0.8rem; letter-spacing: 4px; color: #64748b; margin-bottom: 16px; }
+    #overlay h1 { font-weight: 300; letter-spacing: 2px; margin-bottom: 32px; font-size: 1.4rem; color: #cbd5e1; }
+    .start-btn { background: transparent; color: #f8fafc; border: 1px solid rgba(255,255,255,0.35); padding: 14px 32px; font-size: 0.95rem; letter-spacing: 2px; border-radius: 30px; cursor: pointer; transition: 0.3s; }
+    .start-btn:hover { background: rgba(255,255,255,0.1); border-color: #fff; box-shadow: 0 0 25px rgba(255,255,255,0.15); }
+    #audio-toggle { position: fixed; top: 20px; right: 20px; z-index: 50; background: rgba(15,23,42,0.7); border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1; padding: 8px 14px; border-radius: 20px; font-size: 0.8rem; cursor: pointer; display: none; }
+    .hero-orbit { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1; padding: 20px; }
+    .space-container { position: relative; width: 460px; height: 460px; display: flex; align-items: center; justify-content: center; }
+    .barycenter-mark { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.4); box-shadow: 0 0 12px rgba(255,255,255,0.8); }
+    .orbit-pluto { position: absolute; width: 76px; height: 76px; border: 1px dashed rgba(214,188,160,0.25); border-radius: 50%; }
+    .orbit-charon { position: absolute; width: 400px; height: 400px; border: 1px dashed rgba(148,163,184,0.2); border-radius: 50%; }
+    .barycenter-system { position: relative; width: 100%; height: 100%; animation: orbit 16s linear infinite; }
+    .pluto { position: absolute; top: 50%; left: calc(50% - 38px); width: 50px; height: 50px; transform: translate(-50%,-50%); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e6ccb2, #b08968 65%, #583101 100%); box-shadow: 0 0 20px rgba(230,204,178,0.25); }
+    .pluto::after { content: ''; position: absolute; width: 16px; height: 14px; top: 18px; left: 10px; background: rgba(255,248,240,0.5); border-radius: 50% 50% 40% 40%; filter: blur(1px); }
+    .charon { position: absolute; top: 50%; left: calc(50% + 200px); width: 25px; height: 25px; transform: translate(-50%,-50%); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #cbd5e1, #64748b 70%, #1e293b 100%); box-shadow: 0 0 14px rgba(203,213,225,0.2); }
+    .charon::after { content: ''; position: absolute; width: 10px; height: 6px; top: 2px; left: 7px; background: rgba(153,65,54,0.6); border-radius: 50%; filter: blur(1px); }
+    @keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .hero-caption { text-align: center; margin-top: 10px; font-style: italic; color: #e2e8f0; font-size: 1.05rem; }
+    .scroll-hint { position: absolute; bottom: 24px; font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: #64748b; animation: pulse 2.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 0.4; transform: translateY(0); } 50% { opacity: 1; transform: translateY(5px); } }
+    .facts-section { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 60px 24px 120px; display: flex; flex-direction: column; gap: 40px; }
+    .fact-card { background: rgba(15,23,42,0.5); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 28px; }
+    .fact-tag { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 2px; color: #d6bca0; margin-bottom: 8px; display: block; }
+    .fact-card h2 { font-size: 1.25rem; font-weight: 500; color: #f8fafc; margin-bottom: 10px; }
+    .fact-card p { color: #cbd5e1; line-height: 1.65; font-size: 0.96rem; }
+    .closing-note { text-align: center; padding-top: 16px; color: #94a3b8; font-style: italic; line-height: 1.6; }
+    @media (max-width: 540px) { .space-container { transform: scale(0.72); } }
+  </style>
+</head>
+<body class="locked">
+  <div class="stars"></div>
+  <div id="overlay">
+    <span class="coords">39.5 UA · 5.900 MILLONES DE KM</span>
+    <h1>Hay una transmisión esperando en el borde del sistema</h1>
+    <button class="start-btn" id="startBtn">Recibir señal</button>
+  </div>
+  <button id="audio-toggle">❚❚ Pausar</button>
+
+  <section class="hero-orbit">
+    <div class="space-container">
+      <div class="orbit-pluto"></div>
+      <div class="orbit-charon"></div>
+      <div class="barycenter-mark" title="Baricentro común"></div>
+      <div class="barycenter-system">
+        <div class="pluto" title="Plutón"></div>
+        <div class="charon" title="Caronte"></div>
+      </div>
+    </div>
+    <p class="hero-caption">"From out here, it's the rest of the world that looks so small."</p>
+    <div class="scroll-hint">↓ Desliza hacia abajo ↓</div>
+  </section>
+
+  <section class="facts-section">
+    <article class="fact-card">
+      <span class="fact-tag">01 · Un baile de iguales</span>
+      <h2>El centro está entre los dos</h2>
+      <p>Caronte tiene la mitad del diámetro de Plutón, lo que hace que su <strong>baricentro</strong> esté en el espacio vacío entre ambos: ninguno gira alrededor del otro, sino que los dos bailan en círculo alrededor de un punto compartido.</p>
+    </article>
+    <article class="fact-card">
+      <span class="fact-tag">02 · Acoplamiento de marea mutuo</span>
+      <h2>Una mirada que nunca se aparta</h2>
+      <p>Tardan exactamente lo mismo en girar sobre sí mismos que en orbitarse (6,39 días). Si estuvieras parado en la cara correcta de Plutón, Caronte quedaría suspendido en el mismo lugar del cielo para siempre, mirándote de frente.</p>
+    </article>
+    <article class="fact-card">
+      <span class="fact-tag">03 · Puente atmosférico</span>
+      <h2>Compartiendo hasta lo que se escapa</h2>
+      <p>La tenue atmósfera de nitrógeno y metano que se escapa de Plutón es capturada por la gravedad de Caronte, tiñendo de tono rojizo su polo norte (<em>Mordor Macula</em>). Literalmente se dejan huella el uno al otro a través del vacío.</p>
+    </article>
+    <article class="fact-card">
+      <span class="fact-tag">04 · Tombaugh Regio</span>
+      <h2>Un corazón activo a -230 °C</h2>
+      <p>En el borde más frío del vecindario solar, Plutón conserva un glaciar gigante de hielo de nitrógeno con forma de corazón que sigue renovándose. Incluso lejos del calor del Sol, sigue latiendo.</p>
+    </article>
+    <article class="fact-card">
+      <span class="fact-tag">05 · Más allá de las etiquetas</span>
+      <h2>"Why can't they see you're a star?"</h2>
+      <p>En 2006 el resto del mundo decidió dejar de llamarlo planeta. A Caronte nunca le importó: siguió exactamente en la misma órbita, recordándole quién es.</p>
+    </article>
+      <article class="fact-card">
+      <span class="fact-tag">06 · hey...</span>
+      <h2>eres lindo</h2>
+      <p>Me gusta tu nariz.... <strong>lindo</strong></p>
+    </article>
+    
+
+    <div class="closing-note">
+      <p>"I'm your moon, you're my moon, we go round and round."</p>
+      <p style="font-size: 0.85rem; margin-top: 8px; color: #64748b;">(To My tourquoise prince, perdón me atrase con el aniversario).</p>
+    </div>
+  </section>
+    <article class="fact-card">
+      <span class="fact-tag">conclusion.</span>
+      <h2>I'm your moon lyrics from jonathan coulton</h2>
+      <p>They invented a reason
+That's why it stings
+They don't think you matter
+Because you don't have pretty rings
+I keep telling you I don't care
+I keep saying there's one thing they can't change
+
+I'm your moon
+You're my moon
+We go round and round
+From out here, it's the rest of the world that looks so small
+Promise me
+You will always remember who you are
+
+Let them shuffle the numbers
+Watch them come and go
+We're the ones who are out here
+Out past the edge of what they know
+We can only be who we are
+It doesn't matter if they don't understand
+
+I'm your moon
+You're my moon
+We go round and round
+From out here, it's the rest of the world that looks so small
+Promise me
+You will always remember who you are
+
+Who you were
+Long before
+They said you were
+No more
+
+Sad excuse for a sunrise
+It's so cold out here
+Ice and silence and dark skies
+As we go round another year
+Let them think what they like, we're fine
+I will always be right here next to you
+
+I'm your moon
+You're my moon
+We go round and round
+From out here, it's the rest of the world that looks so small
+Promise me
+You will always remember who you are</p>
+    </article>
+
+<div class="closing-note">
+      <p>and don't forget.....</p>
+      <p style="font-size: 0.85rem; margin-top: 8px; color: #64748b;">( i like you with glasses ;3 )</p>
+    </div>
+<div class="closing-note"> <p>(cutie)</p></div>
+
+  <audio id="song" loop>
+    <source src="im-your-moon.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const startBtn = document.getElementById('startBtn');
+    const overlay = document.getElementById('overlay');
+    const song = document.getElementById('song');
+    const toggleBtn = document.getElementById('audio-toggle');
+
+    startBtn.addEventListener('click', () => {
+      document.body.classList.remove('locked');
+      overlay.style.opacity = '0';
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        toggleBtn.style.display = 'block';
+      }, 1000);
+      song.play().catch(e => console.log(e));
+    });
+
+    toggleBtn.addEventListener('click', () => {
+      if (song.paused) {
+        song.play();
+        toggleBtn.textContent = '❚❚ Pausar';
+      } else {
+        song.pause();
+        toggleBtn.textContent = '▶ Reproducir';
+      }
+    });
+  </script>
+</body>
+</html>
